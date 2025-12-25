@@ -1,0 +1,72 @@
+﻿
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="text-center mb-5">
+    <i class="bi bi-box-arrow-in-right fs-1 text-primary mb-4"></i>
+    <h3 class="fw-bold">Sign In</h3>
+    <p class="text-muted">Welcome back! Please enter your credentials</p>
+</div>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 mb-4" role="alert"></div>
+
+    <div class="mb-4">
+        <label asp-for="Input.Email" class="form-label"></label>
+        <input asp-for="Input.Email" class="form-control form-control-lg" autocomplete="username" placeholder="email@example.com" />
+        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Input.Password" class="form-label"></label>
+        <input asp-for="Input.Password" class="form-control form-control-lg" autocomplete="current-password" placeholder="••••••••" />
+        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div class="form-check">
+            <input asp-for="Input.RememberMe" class="form-check-input" />
+            <label asp-for="Input.RememberMe" class="form-check-label">Remember me</label>
+        </div>
+        <a asp-page="./ForgotPassword" class="text-decoration-none small">Forgot password?</a>
+    </div>
+
+    <div class="d-grid mb-4">
+        <button type="submit" class="btn btn-primary btn-lg">
+            Sign In
+        </button>
+    </div>
+
+    <div class="text-center mb-4">
+        <p class="mb-0">Don't have an account? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-bold text-primary text-decoration-none">Register now</a></p>
+    </div>
+
+    <!-- Demo Accounts -->
+    <div class="border-top pt-4">
+        <p class="text-muted small text-center mb-3">Demo accounts for testing:</p>
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="p-3 bg-primary bg-opacity-10 rounded-3 text-center">
+                    <strong>Manager</strong><br>
+                    manager@bookstorepro.com<br>
+                    Password: Manager123!
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="p-3 bg-secondary bg-opacity-10 rounded-3 text-center">
+                    <strong>Customer</strong><br>
+                    customer@bookstorepro.com<br>
+                    Password: Customer123!
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

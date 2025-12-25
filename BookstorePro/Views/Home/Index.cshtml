@@ -1,0 +1,250 @@
+﻿<!-- Views/Home/Index.cshtml (Dashboard – o'ziga xos dizayn, Layout o'zgarmaydi) -->
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    /* Dashboardga xos stil – faqat bu sahifada ishlaydi */
+    .stat-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 1.5rem;
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+        }
+
+    .stat-icon {
+        font-size: 3rem;
+        opacity: 0.8;
+        margin-bottom: 1rem;
+    }
+
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0.5rem 0;
+    }
+
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    .chart-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 1.5rem;
+    }
+
+    .recent-books-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+    }
+
+    .book-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+    .quick-action-btn {
+        height: 120px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        border-radius: var(--radius);
+        transition: all 0.3s ease;
+    }
+
+        .quick-action-btn i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+</style>
+
+<div class="row g-4">
+    <!-- Statistics -->
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card">
+            <i class="bi bi-bookshelf stat-icon text-primary"></i>
+            <div class="stat-value">248</div>
+            <div class="stat-label">Total Books</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card">
+            <i class="bi bi-currency-dollar stat-icon text-success"></i>
+            <div class="stat-value">$12,450</div>
+            <div class="stat-label">Total Sales</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card">
+            <i class="bi bi-cart-check stat-icon text-info"></i>
+            <div class="stat-value">18</div>
+            <div class="stat-label">Today's Sales</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card">
+            <i class="bi bi-exclamation-triangle stat-icon text-warning"></i>
+            <div class="stat-value">7</div>
+            <div class="stat-label">Low Stock</div>
+        </div>
+    </div>
+
+    <!-- Sales Chart -->
+    <div class="col-lg-8">
+        <div class="chart-card">
+            <h5 class="mb-4">
+                <i class="bi bi-graph-up me-2"></i>Sales Trend (Last 7 Days)
+            </h5>
+            <canvas id="salesChart" height="120"></canvas>
+        </div>
+    </div>
+
+    <!-- Category Chart -->
+    <div class="col-lg-4">
+        <div class="chart-card h-100 d-flex flex-column justify-content-center">
+            <h5 class="mb-4 text-center">
+                <i class="bi bi-pie-chart me-2"></i>Books by Category
+            </h5>
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Books -->
+    <div class="col-12">
+        <div class="recent-books-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history me-2"></i>Recently Added Books
+                </h5>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-outline-primary">View All</a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                <!-- Statik kitob kartalari (misol uchun) -->
+                <div class="col">
+                    <div class="card book-card h-100 border-0 shadow-sm">
+                        <img src="https://covers.openlibrary.org/b/isbn/9780141439518-M.jpg" class="card-img-top" alt="Pride and Prejudice" style="height: 220px; object-fit: cover;">
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title fw-bold">Pride and Prejudice</h6>
+                            <p class="text-muted small">Jane Austen</p>
+                            <div class="mt-auto">
+                                <p class="fw-bold text-primary mb-1">$12.99</p>
+                                <span class="badge bg-success">42 in stock</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Qo'shimcha kartalar... -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm p-4" style="border-radius: var(--radius);">
+            <h5 class="mb-4">
+                <i class="bi bi-lightning-charge me-2"></i>Quick Actions
+            </h5>
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <a asp-controller="Books" asp-action="Create" class="btn btn-primary quick-action-btn">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Add New Book</span>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a asp-controller="Books" asp-action="Index" class="btn btn-info quick-action-btn text-white">
+                        <i class="bi bi-search"></i>
+                        <span>Search Books</span>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a asp-controller="Sales" asp-action="Index" class="btn btn-success quick-action-btn">
+                        <i class="bi bi-receipt"></i>
+                        <span>Sales History</span>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-warning quick-action-btn">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Generate Report</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.1)';
+        const textColor = isDark ? '#e5e7eb' : '#0f172a';
+
+        // Sales Line Chart
+        new Chart(document.getElementById('salesChart'), {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Sales',
+                    data: [1200, 1900, 1500, 2200, 1800, 2800, 3200],
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99,102,241,0.2)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: gridColor }, ticks: { color: textColor } },
+                    x: { grid: { display: false }, ticks: { color: textColor } }
+                }
+            }
+        });
+
+        // Category Doughnut Chart
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Fiction', 'Science', 'History', 'Children', 'Other'],
+                datasets: [{
+                    data: [45, 25, 15, 10, 5],
+                    backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: textColor }
+                    }
+                }
+            }
+        });
+    </script>
+}

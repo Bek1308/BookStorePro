@@ -1,0 +1,155 @@
+﻿@model BookstorePro.Models.Book
+@{
+    ViewData["Title"] = "Sell Book";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* ===== CARD ===== */
+    .sell-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 2rem;
+    }
+
+    /* ===== HEADER ===== */
+    .sell-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+        .sell-header h3 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+    /* ===== LABEL ===== */
+    .form-label {
+        font-size: .85rem;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: .35rem;
+    }
+
+    /* ===== INPUT ===== */
+    .form-control {
+        background-color: rgba(255,255,255,0.04);
+        color: var(--text-main);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: .5rem;
+        padding: .6rem .75rem;
+        transition: all .2s ease;
+    }
+
+    [data-theme="light"] .form-control {
+        background-color: #f8fafc;
+        border-color: #d1d5db;
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+        opacity: .7;
+    }
+
+    .form-control:focus {
+        background-color: rgba(255,255,255,0.06);
+        border-color: #6366f1;
+        box-shadow: 0 0 0 .15rem rgba(99,102,241,.25);
+        color: var(--text-main);
+    }
+
+    /* ===== INFO ===== */
+    .info-box {
+        background-color: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: .6rem;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    [data-theme="light"] .info-box {
+        background-color: #f8fafc;
+        border-color: #d1d5db;
+    }
+
+    .info-label {
+        font-size: .75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: .2rem;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-main);
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-9">
+        <div class="sell-card">
+
+            <!-- HEADER -->
+            <div class="sell-header">
+                <h3><i class="bi bi-cart-plus me-2"></i>Sell Book</h3>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <!-- BOOK INFO -->
+            <div class="info-box mb-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="info-label">Title</div>
+                        <div class="info-value">@Model.Title</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-label">Author</div>
+                        <div class="info-value">@Model.Author</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-label">Price (USD)</div>
+                        <div class="info-value">$@Model.Price</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-label">Available Stock</div>
+                        <div class="info-value">@Model.StockQuantity</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-label">ISBN</div>
+                        <div class="info-value">@Model.ISBN</div>
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="Sell" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="All" class="alert alert-danger mb-4"></div>
+
+                <div class="mb-4">
+                    <label class="form-label">Quantity to Sell</label>
+                    <input name="quantity" class="form-control" type="number" min="1" max="@Model.StockQuantity" value="1" required />
+                </div>
+
+                <!-- ACTION -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">Cancel</a>
+                    <button type="submit" class="btn btn-success rounded-pill px-4">
+                        <i class="bi bi-check-circle me-1"></i> Confirm Sale
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

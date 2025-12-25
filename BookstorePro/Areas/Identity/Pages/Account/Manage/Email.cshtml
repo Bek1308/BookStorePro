@@ -1,0 +1,173 @@
+﻿@page
+@model EmailModel
+@{
+    ViewData["Title"] = "Manage Email";
+    ViewData["ActivePage"] = ManageNavPages.Email;
+}
+
+<div class="row">
+    <!-- Left Column: Email Form -->
+    <div class="col-lg-8">
+        <div class="card border-0 theme-card">
+            <div class="card-body p-5">
+                <h3 class="fw-bold mb-4">@ViewData["Title"]</h3>
+
+                <partial name="_StatusMessage" for="StatusMessage" />
+
+                <form id="email-form" method="post">
+                    <div asp-validation-summary="All" class="alert alert-danger rounded-3 mb-4" role="alert"></div>
+
+                    @if (Model.IsEmailConfirmed)
+                    {
+                        <div class="input-group mb-4">
+                            <input asp-for="Email" class="form-control form-control-lg" placeholder="Please enter your email." disabled />
+                            <span class="input-group-text text-success fw-bold">✓</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-4">
+                            <input asp-for="Email" class="form-control form-control-lg" placeholder="Please enter your email." disabled />
+                            <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link mt-2">Send verification email</button>
+                        </div>
+                    }
+
+                    <div class="mb-4">
+                        <label asp-for="Input.NewEmail" class="form-label fw-medium">New Email</label>
+                        <input asp-for="Input.NewEmail" class="form-control form-control-lg" autocomplete="email" placeholder="Enter new email" />
+                        <span asp-validation-for="Input.NewEmail" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                            <i class="bi bi-envelope me-2"></i>Change Email
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Info + Links -->
+    <div class="col-lg-4">
+        <div class="card border-0 theme-card">
+            <div class="card-body p-5 text-center">
+                <!-- Info Block -->
+                <i class="bi bi-info-circle fs-1 text-info mb-4"></i>
+                <h5 class="fw-bold mb-3">Email Security Tips</h5>
+                <ul class="list-unstyled text-start small text-muted mb-4">
+                    <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Keep your email up-to-date</li>
+                    <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Use strong password</li>
+                    <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Enable two-factor authentication</li>
+                    <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Verify email regularly</li>
+                </ul>
+                <hr class="my-4">
+
+                <!-- Identity Links -->
+                <h6 class="fw-bold mb-3">Manage Account</h6>
+                <ul class="list-unstyled text-start small">
+                    <li class="mb-2"><i class="bi bi-key text-warning me-2"></i><a asp-page="/Account/Manage/ChangePassword" class="text-decoration-none">Change Password</a></li>
+                    <li class="mb-2"><i class="bi bi-person text-primary me-2"></i><a asp-page="/Account/Manage/Index" class="text-decoration-none">Edit Profile</a></li>
+                    <li class="mb-2"><i class="bi bi-envelope text-info me-2"></i><a asp-page="/Account/Manage/Email" class="text-decoration-none">Update Email</a></li>
+                    <li class="mb-2"><i class="bi bi-person-badge text-success me-2"></i><a asp-page="/Account/Manage/TwoFactorAuthentication" class="text-decoration-none">2FA Settings</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<style>
+    /* ================= THEME-COMPATIBLE CARD ================= */
+    .theme-card {
+        position: relative;
+        overflow: hidden;
+        background: var(--bg-surface);
+        color: var(--text-main);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+        .theme-card:hover {
+            transform: translateY(-2px);
+        }
+
+    /* ================= FORM CONTROLS ================= */
+    .form-control {
+        background-color: var(--bg-surface);
+        color: var(--text-main);
+        border: 1px solid var(--border);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transition: box-shadow 0.3s, border-color 0.3s, transform 0.15s;
+        border-radius: 8px;
+        padding: 1rem;
+    }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99,102,241,0.25);
+        }
+
+        .form-control:disabled {
+            background-color: var(--bg-surface);
+            color: var(--text-muted);
+        }
+
+    /* ================= BUTTON ================= */
+    .btn {
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+        transition: box-shadow 0.3s, transform 0.2s;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+
+        .btn::after {
+            content: "";
+            position: absolute;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.5s, opacity 1s;
+            z-index: -1;
+        }
+
+        .btn:active::after {
+            transform: scale(2);
+            opacity: 1;
+            transition: 0s;
+        }
+
+    /* ================= TEXT ================= */
+    .text-muted {
+        color: var(--text-muted) !important;
+    }
+
+    .text-danger {
+        font-size: .875rem;
+    }
+
+    a.text-decoration-none {
+        color: var(--text-main);
+    }
+
+        a.text-decoration-none:hover {
+            color: var(--accent);
+            text-decoration: none;
+        }
+</style>

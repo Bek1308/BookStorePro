@@ -1,0 +1,299 @@
+﻿@model IEnumerable<BookstorePro.Models.Book>
+@{
+    ViewData["Title"] = "Books Catalog";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* ===== Theme Variables ===== */
+    :root {
+        --card-bg: #ffffff;
+        --card-text: #0f172a;
+        --card-subtext: #64748b;
+        --input-bg: #f4f6fb;
+        --input-text: #0f172a;
+        --badge-bg: #10b981;
+        --badge-text: #ffffff;
+        --border-color: #e5e7eb;
+        --shadow-card: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    [data-theme="dark"] {
+        --card-bg: #111827;
+        --card-text: #e5e7eb;
+        --card-subtext: #94a3b8;
+        --input-bg: #1f2937;
+        --input-text: #e5e7eb;
+        --badge-bg: #10b981;
+        --badge-text: #fff;
+        --border-color: #1f2937;
+        --shadow-card: 0 10px 25px rgba(0,0,0,0.6);
+    }
+
+    /* ===== Header Container ===== */
+    .catalog-header {
+        background-color: var(--card-bg);
+        border-radius: 20px;
+        padding: 1rem 1.5rem;
+        box-shadow: var(--shadow-card);
+        margin-bottom: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+    }
+
+        .catalog-header h2 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: var(--card-text);
+        }
+
+    .catalog-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .catalog-search input {
+        background-color: var(--input-bg);
+        color: var(--input-text);
+        border-radius: 50px;
+        border: 1px solid var(--border-color);
+        padding: 0.375rem 0.75rem;
+        width: 220px;
+    }
+
+    /* ===== Data Container ===== */
+    .catalog-data {
+        background-color: var(--card-bg);
+        border-radius: 20px;
+        padding: 1rem 1.5rem;
+        box-shadow: var(--shadow-card);
+    }
+
+    /* ===== Card View ===== */
+    .books-card-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .book-card {
+        background-color: var(--card-bg);
+        color: var(--card-text);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s;
+    }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+        }
+
+        .book-card img {
+            height: 180px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+    .book-card-body {
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        flex-grow: 1;
+    }
+
+    .book-title {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0;
+    }
+
+    .book-author {
+        font-size: 0.875rem;
+        color: var(--card-subtext);
+        margin-bottom: 0.25rem;
+    }
+
+    .book-price {
+        font-weight: 600;
+        color: #3b82f6;
+    }
+
+    .badge-stock {
+        background-color: var(--badge-bg);
+        color: var(--badge-text);
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 8px;
+        align-self: flex-start;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 0.25rem;
+        margin-top: auto;
+    }
+
+    /* ===== Table View ===== */
+    .table-view {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--card-bg);
+        color: var(--card-text);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-top: 1rem;
+    }
+
+        .table-view th, .table-view td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 0.5rem;
+        }
+
+        .table-view th {
+            background-color: var(--card-bg);
+            color: var(--card-text);
+            font-weight: 600;
+        }
+
+        .table-view tr:hover {
+            background-color: rgba(99,102,241,0.1);
+        }
+
+    .table-actions a {
+        margin-right: 0.25rem;
+    }
+</style>
+
+<!-- ===== Header Section ===== -->
+<div class="catalog-header">
+    <h2>@ViewData["Title"]</h2>
+    <div class="catalog-controls">
+        <form class="catalog-search" method="get">
+            <input type="text" name="search" value="@Context.Request.Query["search"]" placeholder="Search by title, author, ISBN" />
+            <button class="btn btn-primary btn-sm px-3" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+
+        <button id="toggleView" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1">
+            <i class="bi bi-layout-sidebar-inset"></i> Table View
+        </button>
+
+        <a asp-action="Create" class="btn btn-success btn-sm d-flex align-items-center gap-1">
+            <i class="bi bi-plus-circle"></i> Add Book
+        </a>
+    </div>
+</div>
+
+<!-- ===== Data Section ===== -->
+<div class="catalog-data">
+    <!-- CARD VIEW -->
+    <div id="cardView" class="books-card-container">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var book in Model)
+            {
+                <div class="book-card">
+                    @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                    {
+                        <img src="@book.CoverImageUrl" alt="@book.Title" />
+                    }
+                    else
+                    {
+                        <div style="height:180px; background-color:#6b7280;"></div>
+                    }
+                    <div class="book-card-body">
+                        <p class="book-title">@book.Title</p>
+                        <p class="book-author">@book.Author</p>
+                        <p class="book-price">$@book.Price</p>
+                        <span class="badge-stock">@book.StockQuantity in stock</span>
+                        <div class="card-actions">
+                            <a asp-action="Edit" asp-route-id="@book.Id" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Details" asp-route-id="@book.Id" class="btn btn-sm btn-outline-info" title="Details"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Sell" asp-route-id="@book.Id" class="btn btn-sm btn-outline-success" title="Sell"><i class="bi bi-cart-plus"></i></a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center text-muted py-4">No books available.</div>
+        }
+    </div>
+
+    <!-- TABLE VIEW -->
+    <div id="tableView" class="d-none">
+        <table class="table-view">
+            <thead>
+                <tr>
+                    <th>Cover</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>ISBN</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var book in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                                {
+                                    <img src="@book.CoverImageUrl" style="height:50px; width:40px; object-fit:cover;" />
+                                }
+                            </td>
+                            <td>@book.Title</td>
+                            <td>@book.Author</td>
+                            <td>$@book.Price</td>
+                            <td>@book.StockQuantity</td>
+                            <td>@book.ISBN</td>
+                            <td class="table-actions">
+                                <a asp-action="Edit" asp-route-id="@book.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="Details" asp-route-id="@book.Id" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+                                <a asp-action="Sell" asp-route-id="@book.Id" class="btn btn-sm btn-outline-success"><i class="bi bi-cart-plus"></i></a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No books available.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const toggleBtn = document.getElementById("toggleView");
+        const cardView = document.getElementById("cardView");
+        const tableView = document.getElementById("tableView");
+
+        toggleBtn.onclick = () => {
+            cardView.classList.toggle("d-none");
+            tableView.classList.toggle("d-none");
+            toggleBtn.innerHTML = cardView.classList.contains("d-none")
+                ? '<i class="bi bi-layout-sidebar-inset"></i> Card View'
+                : '<i class="bi bi-layout-sidebar"></i> Table View';
+        };
+    </script>
+}

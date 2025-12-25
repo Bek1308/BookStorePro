@@ -1,0 +1,178 @@
+﻿@model BookstorePro.Models.Book
+@{
+    ViewData["Title"] = "Add New Book";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* ===== CARD ===== */
+    .create-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 2rem;
+    }
+
+    /* ===== HEADER ===== */
+    .create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+        .create-header h3 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+    /* ===== LABEL ===== */
+    .form-label {
+        font-size: .85rem;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: .35rem;
+    }
+
+    /* ===== INPUT ===== */
+    .form-control {
+        background-color: rgba(255,255,255,0.04);
+        color: var(--text-main);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: .5rem;
+        padding: .6rem .75rem;
+        transition: all .2s ease;
+    }
+
+    [data-theme="light"] .form-control {
+        background-color: #f8fafc;
+        border-color: #d1d5db;
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+        opacity: .7;
+    }
+
+    .form-control:focus {
+        background-color: rgba(255,255,255,0.06);
+        border-color: #6366f1;
+        box-shadow: 0 0 0 .15rem rgba(99,102,241,.25);
+        color: var(--text-main);
+    }
+
+    textarea.form-control {
+        min-height: 110px;
+    }
+
+    /* ===== SMALL ===== */
+    small {
+        color: var(--text-muted);
+        font-size: .8rem;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-xl-9 col-lg-10">
+        <div class="create-card">
+
+            <!-- HEADER -->
+            <div class="create-header">
+                <h3><i class="bi bi-plus-circle me-2"></i>Add New Book</h3>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger mb-4"></div>
+
+                <!-- BASIC INFO -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Title</label>
+                        <input asp-for="Title" class="form-control" placeholder="Book title" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Author</label>
+                        <input asp-for="Author" class="form-control" placeholder="Author name" />
+                        <span asp-validation-for="Author" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- PUBLISHING -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Publisher</label>
+                        <input asp-for="Publisher" class="form-control" placeholder="Publisher" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Year</label>
+                        <input asp-for="YearPublished" class="form-control" placeholder="2024" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">ISBN</label>
+                        <input asp-for="ISBN" class="form-control" placeholder="ISBN code" />
+                    </div>
+                </div>
+
+                <!-- PRICING -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Price ($)</label>
+                        <input asp-for="Price" class="form-control" placeholder="Sale price" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Cost Price ($)</label>
+                        <input asp-for="CostPrice" class="form-control" placeholder="Cost price" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Stock</label>
+                        <input asp-for="StockQuantity" class="form-control" placeholder="In stock" />
+                    </div>
+                </div>
+
+                <!-- LOCATION -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Section</label>
+                        <input asp-for="Section" class="form-control" placeholder="Section" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Shelf</label>
+                        <input asp-for="Shelf" class="form-control" placeholder="Shelf" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Row</label>
+                        <input asp-for="Row" class="form-control" placeholder="Row / Level" />
+                    </div>
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="mb-4">
+                    <label class="form-label">Description</label>
+                    <textarea asp-for="Description" class="form-control" placeholder="Short description..."></textarea>
+                </div>
+
+                <!-- IMAGE -->
+                <div class="mb-4">
+                    <label class="form-label">Cover Image URL</label>
+                    <input asp-for="CoverImageUrl" class="form-control" placeholder="https://..." />
+                </div>
+
+                <!-- ACTION -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">Cancel</a>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-check-circle me-1"></i> Add Book
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

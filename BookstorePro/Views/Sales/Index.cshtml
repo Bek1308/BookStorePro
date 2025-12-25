@@ -1,0 +1,135 @@
+﻿@model IEnumerable<BookstorePro.Models.Sale>
+@{
+    ViewData["Title"] = "Sales History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* ===== CARD ===== */
+    .sales-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 2rem;
+    }
+
+    /* ===== HEADER ===== */
+    .sales-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+        .sales-header h3 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+    /* ===== TABLE ===== */
+    .sales-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .sales-table th, .sales-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sales-table th {
+            font-weight: 600;
+            color: var(--text-main);
+            text-transform: uppercase;
+            font-size: .85rem;
+        }
+
+        .sales-table td {
+            color: var(--text-main);
+        }
+
+    .status-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .status-active {
+        background-color: #10b981;
+        color: #fff;
+    }
+
+    .status-cancelled {
+        background-color: #ef4444;
+        color: #fff;
+    }
+
+    /* ===== ACTIONS ===== */
+    .action-btn {
+        padding: 0.4rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="sales-card">
+
+            <!-- HEADER -->
+            <div class="sales-header">
+                <h3><i class="bi bi-receipt me-2"></i>Sales History</h3>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-outline-secondary rounded-pill">
+                    <i class="bi bi-bookshelf me-1"></i> Books
+                </a>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <table class="sales-table">
+                    <thead>
+                        <tr>
+                            <th>Sale Date</th>
+                            <th>Book Title</th>
+                            <th>Quantity</th>
+                            <th>Total Price (USD)</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sale in Model)
+                        {
+                            <tr>
+                                <td>@sale.SaleDate.ToString("MMM dd, yyyy")</td>
+                                <td>@sale.Book.Title</td>
+                                <td>@sale.Quantity</td>
+                                <td>$@sale.TotalPrice</td>
+                                <td>
+                                    <span class="status-badge @(sale.IsCancelled ? "status-cancelled" : "status-active")">
+                                        @(sale.IsCancelled ? "Cancelled" : "Active")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (!sale.IsCancelled)
+                                    {
+                                        <a asp-action="Cancel" asp-route-id="@sale.Id" class="btn btn-outline-danger action-btn">
+                                            <i class="bi bi-x-circle"></i> Cancel
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="text-center text-muted py-4">No sales recorded yet.</div>
+            }
+
+        </div>
+    </div>
+</div>
